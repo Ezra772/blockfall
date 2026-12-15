@@ -1,0 +1,307 @@
+/**
+ * layout.css
+ * Struktur tata letak utama 3-kolom (Panel Hold & Statistik | Papan Canvas | Panel Next Queue)
+ * serta adaptasi responsif penuh untuk layar ponsel (portrait 100dvh tanpa scroll)
+ * dan perangkat sentuh.
+ */
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-app);
+  background-image: var(--bg-radial);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.mode-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.mode-badge.is-replay {
+  background: rgba(251, 146, 60, 0.18);
+  color: #fb923c;
+  border-color: rgba(251, 146, 60, 0.45);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Grid 3 kolom utama arena permainan (Desktop) */
+.arena-grid {
+  display: grid;
+  grid-template-columns: 152px auto 152px;
+  gap: 16px;
+  align-items: start;
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.board-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-board);
+  background: var(--canvas-bg);
+  touch-action: none;
+}
+
+/* Kontrol sentuh tersembunyi di desktop pointer presisi, muncul di perangkat sentuh / ponsel */
+.touch-controls {
+  display: none;
+  width: 100%;
+  max-width: 440px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 720px) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+/* Tata letak responsif HP Portrait: pas 1 layar penuh (100dvh) tanpa scroll */
+@media (max-width: 720px) {
+  body {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
+  }
+
+  .app-shell {
+    height: 100%;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .top-bar {
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+
+  .brand-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+  }
+
+  .mode-badge {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  .top-actions .btn-sm {
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+
+  .arena-grid {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) 74px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'stats stats'
+      'board hold'
+      'board next';
+    gap: 6px 8px;
+    align-items: stretch;
+  }
+
+  /* Membuka elemen di dalam side-left agar bisa ditempatkan langsung di grid mobile */
+  .side-left {
+    display: contents;
+  }
+
+  .stat-stack {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  /* Posisi absolut board-stage agar ukuran canvas tidak mendorong track CSS Grid */
+  .board-slot {
+    grid-area: board;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .board-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 10px;
+  }
+
+  .panel-hold {
+    grid-area: hold;
+    padding: 5px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .panel-next {
+    grid-area: next;
+    display: flex;
+    align-items: flex-start;
+    min-height: 0;
+  }
+
+  .panel-next .panel {
+    width: 100%;
+    padding: 5px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .panel-hold .panel-label,
+  .panel-next .panel-label {
+    font-size: 0.56rem;
+    margin-bottom: 3px;
+  }
+
+  .panel-hold .preview-box,
+  .panel-next .preview-box {
+    padding: 2px;
+  }
+
+  #hold-canvas {
+    width: 56px !important;
+    height: 41px !important;
+  }
+
+  #next-canvas {
+    width: 56px !important;
+    height: 177px !important;
+  }
+
+  /* Lencana Combo / B2B diletakkan rapi di bawah Next pada kolom kanan agar tidak menutupi papan */
+  .badge-stack {
+    grid-area: next;
+    align-self: end;
+    width: 100%;
+    gap: 4px;
+    z-index: 6;
+    pointer-events: none;
+  }
+}
+
+/* Penyesuaian layar HP sangat sempit (< 360px) */
+@media (max-width: 360px) {
+  .brand-title {
+    font-size: 0.74rem;
+  }
+
+  .arena-grid {
+    grid-template-columns: minmax(0, 1fr) 66px;
+    gap: 5px 6px;
+  }
+
+  #hold-canvas {
+    width: 50px !important;
+    height: 36px !important;
+  }
+
+  #next-canvas {
+    width: 50px !important;
+    height: 158px !important;
+  }
+}
+
+/* Izinkan scroll apabila HP diputar ke mode landscape berlayar pendek */
+@media (max-height: 520px) and (orientation: landscape) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .arena-grid {
+    min-height: 380px;
+  }
+}

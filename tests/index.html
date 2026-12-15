@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="obsidian-neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Test • Tetris ES6</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/themes.css" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      padding: 28px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .test-container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+    .back-link {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .summary-banner {
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-panel);
+    }
+    .summary-banner.is-ok {
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .summary-banner.is-fail {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .suite-card {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .suite-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .case-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      font-size: 0.85rem;
+    }
+    .case-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .badge {
+      font-family: monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.16);
+      color: #34d399;
+    }
+    .badge-fail {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fb7185;
+    }
+    .err-msg {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #fb7185;
+      margin-left: 56px;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:1.25rem;font-weight:800;">Suite Unit Test Tetris SRS</h1>
+        <p style="font-size:0.82rem;color:var(--text-secondary);">Pengujian rotasi SRS, collision papan, line clear, T-Spin, dan migrasi save</p>
+      </div>
+      <a href="../index.html" class="back-link">← Kembali ke Game</a>
+    </div>
+
+    <div id="summary" class="summary-banner">Menjalankan pengujian...</div>
+    <div id="results"></div>
+  </div>
+
+  <script type="module">
+    import { createTestSuite } from './testRunner.js';
+    import { registerSrsTests } from './srs.test.js';
+    import { registerCollisionTests } from './collision.test.js';
+    import { registerLineClearTests } from './lineClear.test.js';
+
+    const suite = createTestSuite();
+    registerSrsTests(suite);
+    registerCollisionTests(suite);
+    registerLineClearTests(suite);
+
+    const report = await suite.run();
+    const summaryEl = document.getElementById('summary');
+    const resultsEl = document.getElementById('results');
+
+    summaryEl.textContent = `Hasil: ${report.passed} dari ${report.total} pengujian lulus (${report.failed} gagal).`;
+    summaryEl.classList.add(report.failed === 0 ? 'is-ok' : 'is-fail');
+
+    for (const group of report.results) {
+      const card = document.createElement('div');
+      card.className = 'suite-card';
+
+      const title = document.createElement('div');
+      title.className = 'suite-title';
+      title.textContent = group.name;
+      card.appendChild(title);
+
+      for (const c of group.cases) {
+        const row = document.createElement('div');
+        row.className = 'case-row';
+        row.innerHTML = `
+          <div class="case-head">
+            <span class="badge ${c.ok ? 'badge-pass' : 'badge-fail'}">${c.ok ? 'PASS' : 'FAIL'}</span>
+            <span>${c.title}</span>
+          </div>
+          ${c.error ? `<div class="err-msg">${c.error}</div>` : ''}
+        `;
+        card.appendChild(row);
+      }
+      resultsEl.appendChild(card);
+    }
+  </script>
+</body>
+</html>

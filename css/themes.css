@@ -1,0 +1,154 @@
+/**
+ * themes.css
+ * Theme Engine berbasis CSS Custom Properties (Variables).
+ * Menyediakan 4 tema lengkap (Obsidian Neon, Editorial Paper, Phosphor CRT, Nordic Dusk)
+ * yang otomatis dibaca oleh DOM UI maupun Canvas Renderer melalui ThemeSystem.
+ */
+
+:root,
+:root[data-theme='obsidian-neon'] {
+  --bg-app: #090d16;
+  --bg-radial: radial-gradient(circle at 50% 0%, #16223a 0%, #090d16 70%);
+  --surface-panel: rgba(15, 23, 42, 0.88);
+  --surface-elevated: #1e293b;
+  --surface-overlay: rgba(5, 8, 16, 0.84);
+
+  --canvas-bg: #070b13;
+  --canvas-grid: rgba(148, 163, 184, 0.08);
+  --ghost-fill: rgba(255, 255, 255, 0.07);
+  --ghost-stroke: rgba(255, 255, 255, 0.4);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.38);
+
+  --accent: #22d3ee;
+  --accent-contrast: #06202a;
+  --accent-soft: rgba(34, 211, 238, 0.15);
+  --warning: #fb7185;
+  --success: #34d399;
+
+  /* Palet 7 Tetromino */
+  --tetro-I: #22d3ee;
+  --tetro-O: #facc15;
+  --tetro-T: #c084fc;
+  --tetro-S: #4ade80;
+  --tetro-Z: #fb7185;
+  --tetro-J: #60a5fa;
+  --tetro-L: #fb923c;
+
+  --shadow-board: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(34, 211, 238, 0.2);
+}
+
+:root[data-theme='editorial-paper'] {
+  --bg-app: #efece6;
+  --bg-radial: radial-gradient(circle at 50% 0%, #faf8f3 0%, #e6e1d6 80%);
+  --surface-panel: rgba(255, 254, 250, 0.94);
+  --surface-elevated: #f3efe6;
+  --surface-overlay: rgba(24, 24, 27, 0.68);
+
+  --canvas-bg: #f9f7f2;
+  --canvas-grid: rgba(24, 24, 27, 0.07);
+  --ghost-fill: rgba(24, 24, 27, 0.06);
+  --ghost-stroke: rgba(24, 24, 27, 0.35);
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --border-subtle: rgba(24, 24, 27, 0.14);
+  --border-strong: rgba(24, 24, 27, 0.35);
+
+  --accent: #0f766e;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(15, 118, 110, 0.12);
+  --warning: #dc2626;
+  --success: #15803d;
+
+  /* Palet Bauhaus Matte Tajam */
+  --tetro-I: #0284c7;
+  --tetro-O: #eab308;
+  --tetro-T: #7e22ce;
+  --tetro-S: #16a34a;
+  --tetro-Z: #e11d48;
+  --tetro-J: #2563eb;
+  --tetro-L: #ea580c;
+
+  --shadow-board: 0 18px 40px rgba(24, 24, 27, 0.14), 0 0 0 2px rgba(24, 24, 27, 0.16);
+}
+
+:root[data-theme='phosphor-terminal'] {
+  --bg-app: #040a07;
+  --bg-radial: radial-gradient(circle at 50% 20%, #0b2217 0%, #040a07 75%);
+  --surface-panel: rgba(7, 19, 13, 0.92);
+  --surface-elevated: #0d261a;
+  --surface-overlay: rgba(2, 8, 5, 0.88);
+
+  --canvas-bg: #030805;
+  --canvas-grid: rgba(52, 211, 153, 0.09);
+  --ghost-fill: rgba(52, 211, 153, 0.08);
+  --ghost-stroke: rgba(52, 211, 153, 0.45);
+
+  --text-primary: #d1fae5;
+  --text-secondary: #6ee7b7;
+  --text-muted: #34d399;
+
+  --border-subtle: rgba(52, 211, 153, 0.22);
+  --border-strong: rgba(52, 211, 153, 0.5);
+
+  --accent: #10b981;
+  --accent-contrast: #02140c;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --warning: #f59e0b;
+  --success: #4ade80;
+
+  /* Palet Monokrom-Fosfor Terdiferensiasi */
+  --tetro-I: #2dd4bf;
+  --tetro-O: #facc15;
+  --tetro-T: #a3e635;
+  --tetro-S: #34d399;
+  --tetro-Z: #fb923c;
+  --tetro-J: #38bdf8;
+  --tetro-L: #fbbf24;
+
+  --shadow-board: 0 0 36px rgba(16, 185, 129, 0.18), 0 0 0 1px rgba(52, 211, 153, 0.42);
+}
+
+:root[data-theme='nordic-dusk'] {
+  --bg-app: #141824;
+  --bg-radial: radial-gradient(circle at 50% 0%, #242b42 0%, #141824 72%);
+  --surface-panel: rgba(27, 32, 48, 0.9);
+  --surface-elevated: #262e45;
+  --surface-overlay: rgba(13, 16, 26, 0.84);
+
+  --canvas-bg: #10131e;
+  --canvas-grid: rgba(203, 213, 225, 0.06);
+  --ghost-fill: rgba(203, 213, 225, 0.07);
+  --ghost-stroke: rgba(203, 213, 225, 0.36);
+
+  --text-primary: #eef2ff;
+  --text-secondary: #a5b4fc;
+  --text-muted: #7c89b8;
+
+  --border-subtle: rgba(165, 180, 252, 0.16);
+  --border-strong: rgba(45, 212, 191, 0.42);
+
+  --accent: #2dd4bf;
+  --accent-contrast: #0b2624;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --warning: #f472b6;
+  --success: #5eead4;
+
+  --tetro-I: #5eead4;
+  --tetro-O: #fde047;
+  --tetro-T: #c4b5fd;
+  --tetro-S: #86efac;
+  --tetro-Z: #fda4af;
+  --tetro-J: #93c5fd;
+  --tetro-L: #fdba74;
+
+  --shadow-board: 0 22px 54px rgba(8, 10, 18, 0.6), 0 0 0 1px rgba(165, 180, 252, 0.24);
+}

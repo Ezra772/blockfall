@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="obsidian-neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TETRIS • Arsitektur Modular ES6</title>
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Bar Atas -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title">TETRIS SRS</span>
+        <span id="hud-mode-badge" class="mode-badge">MARATHON</span>
+      </div>
+      <div class="top-actions">
+        <a href="tests/index.html" class="btn btn-secondary btn-sm" title="Jalankan Unit Test">Unit Test</a>
+        <button id="btn-hud-pause" type="button" class="btn btn-secondary btn-sm">Jeda (Esc)</button>
+      </div>
+    </header>
+
+    <!-- Bar Kontrol Replay (Hanya tampil saat memutar ulang replay) -->
+    <div id="replay-controls" class="replay-controls hidden">
+      <span class="mode-badge is-replay">REPLAY <span id="replay-progress">0%</span></span>
+      <div class="replay-speed-group">
+        <button type="button" class="btn-chip is-active" data-replay-speed="1">1x</button>
+        <button type="button" class="btn-chip" data-replay-speed="2">2x</button>
+        <button type="button" class="btn-chip" data-replay-speed="4">4x</button>
+      </div>
+      <button id="btn-replay-exit" type="button" class="btn btn-secondary btn-sm">Keluar Replay</button>
+    </div>
+
+    <!-- Arena 3 Kolom -->
+    <main class="arena-grid">
+      <!-- Kolom Kiri: Hold & Statistik -->
+      <aside class="side-column side-left">
+        <section class="panel panel-hold">
+          <div class="panel-label">Hold</div>
+          <div class="preview-box">
+            <canvas id="hold-canvas" width="120" height="88"></canvas>
+          </div>
+        </section>
+
+        <section class="panel stat-stack">
+          <div class="stat-item">
+            <span class="stat-label">Skor</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Baris</span>
+            <span id="hud-lines" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Level</span>
+            <span id="hud-level" class="stat-value">1</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Waktu</span>
+            <span id="hud-timer" class="stat-value">00:00.00</span>
+          </div>
+        </section>
+
+        <div class="badge-stack">
+          <div id="hud-b2b-badge" class="status-badge is-b2b hidden">BACK-TO-BACK</div>
+          <div id="hud-combo-badge" class="status-badge hidden">COMBO x1</div>
+        </div>
+      </aside>
+
+      <!-- Kolom Tengah: Papan Permainan Utama -->
+      <div class="board-slot">
+        <section class="board-stage">
+          <canvas id="board-canvas" width="300" height="600"></canvas>
+          <div id="board-callout" class="board-callout" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Kolom Kanan: Next Queue -->
+      <aside class="side-column panel-next">
+        <section class="panel">
+          <div class="panel-label">Berikutnya</div>
+          <div class="preview-box">
+            <canvas id="next-canvas" width="120" height="380"></canvas>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Kontrol Sentuh Virtual -->
+    <section class="touch-controls" aria-label="Kontrol Sentuh">
+      <div class="touch-pad">
+        <button type="button" class="touch-btn" data-touch-action="moveLeft" aria-label="Geser Kiri">◀</button>
+        <button type="button" class="touch-btn" data-touch-action="softDrop" aria-label="Turun Pelan">▼</button>
+        <button type="button" class="touch-btn" data-touch-action="moveRight" aria-label="Geser Kanan">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button type="button" class="touch-btn" data-touch-action="rotateCCW" aria-label="Putar Kiri">↺</button>
+        <button type="button" class="touch-btn" data-touch-action="rotateCW" aria-label="Putar Kanan">↻</button>
+        <button type="button" class="touch-btn" data-touch-action="hold" aria-label="Hold Bidak">HOLD</button>
+        <button type="button" class="touch-btn is-accent" data-touch-action="hardDrop" aria-label="Jatuh Langsung">⤓ DROP</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay: Menu Utama -->
+  <div id="overlay-menu" class="overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1 class="modal-title">TETRIS KLASIK • SRS</h1>
+        <p class="modal-subtitle">Pilih mode permainan atau tinjau pengaturan sistem</p>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-card is-selected" data-mode="marathon">
+          <span class="mode-card-title">Marathon</span>
+          <span class="mode-card-desc">Level naik tiap 10 baris hingga batas papan</span>
+          <span class="mode-card-best">Rekor: <span id="best-marathon">0</span></span>
+        </button>
+
+        <button type="button" class="mode-card" data-mode="sprint">
+          <span class="mode-card-title">Sprint 40L</span>
+          <span class="mode-card-desc">Bersihkan 40 baris secepat mungkin</span>
+          <span class="mode-card-best">Tercepat: <span id="best-sprint">--:--.--</span></span>
+        </button>
+
+        <button type="button" class="mode-card" data-mode="ultra">
+          <span class="mode-card-title">Ultra 2M</span>
+          <span class="mode-card-desc">Raih skor tertinggi dalam 2 menit</span>
+          <span class="mode-card-best">Rekor: <span id="best-ultra">0</span></span>
+        </button>
+      </div>
+
+      <div class="level-selector-row">
+        <label for="menu-start-level" class="stat-label">Level Awal (Marathon)</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input id="menu-start-level" type="range" min="1" max="15" value="1" />
+          <span id="menu-start-level-val" class="control-val">1</span>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-start-game" type="button" class="btn btn-primary">Mulai Bermain</button>
+        <div class="replay-box">
+          <button id="btn-watch-replay" type="button" class="btn btn-secondary">Putar Ulang Replay Terakhir</button>
+          <span id="replay-meta-info" class="replay-meta">Belum ada rekaman tersimpan</span>
+        </div>
+        <button id="btn-open-settings" type="button" class="btn btn-secondary">Pengaturan &amp; Tema</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Paused -->
+  <div id="overlay-paused" class="overlay hidden">
+    <div class="modal-card is-narrow">
+      <div class="modal-header">
+        <h2 class="modal-title">PERMAINAN DIJEDA</h2>
+        <p class="modal-subtitle">Tekan Esc untuk melanjutkan kembali</p>
+      </div>
+      <div class="btn-stack">
+        <button id="btn-resume-game" type="button" class="btn btn-primary">Lanjutkan</button>
+        <button id="btn-pause-restart" type="button" class="btn btn-secondary">Ulangi Mode Ini</button>
+        <button id="btn-pause-settings" type="button" class="btn btn-secondary">Pengaturan</button>
+        <button id="btn-pause-menu" type="button" class="btn btn-secondary">Kembali ke Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Game Over -->
+  <div id="overlay-gameover" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="gameover-new-record" class="record-pill hidden">REKOR BARU!</span>
+        <h2 id="gameover-title" class="modal-title">GAME OVER</h2>
+        <p id="gameover-subtitle" class="modal-subtitle">Marathon Mode</p>
+      </div>
+
+      <div class="go-summary-grid">
+        <div class="go-stat">
+          <span class="stat-label">Skor Akhir</span>
+          <span id="go-score" class="stat-value">0</span>
+        </div>
+        <div class="go-stat">
+          <span class="stat-label">Total Baris</span>
+          <span id="go-lines" class="stat-value">0</span>
+        </div>
+        <div class="go-stat">
+          <span class="stat-label">Waktu</span>
+          <span id="go-time" class="stat-value">00:00.00</span>
+        </div>
+        <div class="go-stat">
+          <span class="stat-label">Max Combo</span>
+          <span id="go-combo" class="stat-value">0</span>
+        </div>
+        <div class="go-stat">
+          <span class="stat-label">T-Spin</span>
+          <span id="go-tspins" class="stat-value">0</span>
+        </div>
+        <div class="go-stat">
+          <span class="stat-label">Tetris (4L)</span>
+          <span id="go-tetrises" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-go-restart" type="button" class="btn btn-primary">Main Lagi</button>
+        <button id="btn-go-replay" type="button" class="btn btn-secondary">Tonton Replay</button>
+        <button id="btn-go-menu" type="button" class="btn btn-secondary">Menu Utama</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Settings -->
+  <div id="overlay-settings" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">PENGATURAN</h2>
+        <p class="modal-subtitle">Kustomisasi tema, respons kontrol, audio, dan tombol</p>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Tema Visual</div>
+        <div id="theme-list" class="theme-grid"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Handling &amp; Tampilan</div>
+        <div class="control-row">
+          <label for="setting-das">DAS (Tunda Geser)</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="setting-das" type="range" min="40" max="260" step="5" />
+            <span id="setting-das-val" class="control-val">133 ms</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="setting-arr">ARR (Kecepatan Geser)</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="setting-arr" type="range" min="0" max="80" step="5" />
+            <span id="setting-arr-val" class="control-val">25 ms</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="setting-softdrop">Kecepatan Soft Drop</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="setting-softdrop" type="range" min="5" max="40" step="1" />
+            <span id="setting-softdrop-val" class="control-val">20x</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="setting-ghost">Tampilkan Ghost Piece</label>
+          <input id="setting-ghost" type="checkbox" checked />
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Audio Web Audio API</div>
+        <div class="control-row">
+          <label for="setting-volume">Volume SFX</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="setting-volume" type="range" min="0" max="100" step="5" />
+            <span id="setting-volume-val" class="control-val">60%</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="setting-muted">Senyapkan Audio (Mute)</label>
+          <input id="setting-muted" type="checkbox" />
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Pemetaan Tombol (Key Rebinding)</div>
+        <div id="keybind-list" class="keybind-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-reset-keybinds" type="button" class="btn btn-secondary btn-sm">Reset Tombol</button>
+        <button id="btn-close-settings" type="button" class="btn btn-primary btn-sm">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
